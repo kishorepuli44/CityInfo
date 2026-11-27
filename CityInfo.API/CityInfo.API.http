@@ -14,12 +14,24 @@ Accept: application/json
 GET {{baseUrl}}/api/cities
 Accept: application/xml
 
+### Get all cities, filtered
+GET {{baseUrl}}/api/cities?name=Antwerp
+Accept: application/json
+
+### Get all cities, searched
+GET {{baseUrl}}/api/cities?searchQuery=park
+Accept: application/json
+
+### Get all cities, paged
+GET {{baseUrl}}/api/cities?pageNumber=1&pageSize=2
+Accept: application/json
+
 ### Get specific city
 GET {{baseUrl}}/api/cities/{{cityId}}
 Accept: application/json
 
-### Invalid
-GET {{baseUrl}}/api/people
+### Get specific city with points of interest
+GET {{baseUrl}}/api/cities/{{cityId}}?includePointsOfInterest=true
 Accept: application/json
 
 ### Get city that doesn't exist
@@ -34,6 +46,10 @@ Accept: application/json
 GET {{baseUrl}}/api/cities/{{cityId}}/pointsofinterest
 Accept: application/json
 
+### Get all points of interest for a city that doesn't exist
+GET {{baseUrl}}/api/cities/999/pointsofinterest
+Accept: application/json
+
 ### Get specific point of interest
 GET {{baseUrl}}/api/cities/{{cityId}}/pointsofinterest/{{pointOfInterestId}}
 Accept: application/json
@@ -42,6 +58,10 @@ Accept: application/json
 GET {{baseUrl}}/api/cities/{{cityId}}/pointsofinterest/999
 Accept: application/json
 
+### Get point of interest for a city that doesn't exist
+GET {{baseUrl}}/api/cities/999/pointsofinterest/999
+Accept: application/json
+ 
 ### Create a new point of interest
 POST {{baseUrl}}/api/cities/{{cityId}}/pointsofinterest
 Content-Type: application/json
@@ -51,7 +71,7 @@ Content-Type: application/json
   "description": "A wonderful new place to visit"
 }
 
-### Create a new point of interest (invalid)
+### Create a new point of interest
 POST {{baseUrl}}/api/cities/{{cityId}}/pointsofinterest
 Content-Type: application/json
 {
@@ -66,6 +86,14 @@ Content-Type: application/json
 {
   "name": "Updated Attraction Name",
   "description": "Updated description for this location"
+}
+
+### Update point of interest (full update with PUT, no description)
+PUT {{baseUrl}}/api/cities/{{cityId}}/pointsofinterest/{{pointOfInterestId}}
+Content-Type: application/json
+
+{
+  "name": "Another Updated Attraction Name"
 }
 
 ### Partially update point of interest (PATCH with JSON Patch - Replace operation)
@@ -97,8 +125,41 @@ Content-Type: application/json-patch+json
   }
 ]
 
+### Partially update point of interest (invalid property)
+PATCH {{baseUrl}}/api/cities/{{cityId}}/pointsofinterest/{{pointOfInterestId}}
+Content-Type: application/json-patch+json
+
+[
+  {
+    "op": "replace",
+    "path": "/invalidproperty",
+    "value": "Patched Value"
+  }
+]
+
+### Partially update point of interest (invalid patched resource)
+PATCH {{baseUrl}}/api/cities/{{cityId}}/pointsofinterest/{{pointOfInterestId}}
+Content-Type: application/json-patch+json
+
+[
+  {
+    "op": "remove",
+    "path": "/name"
+  }
+]
+
 ### Delete point of interest
-DELETE {{baseUrl}}/api/cities/{{cityId}}/pointsofinterest/{{pointOfInterestId}}
+DELETE {{baseUrl}}/api/cities/{{cityId}}/pointsofinterest/1002
+//{{pointOfInterestId}}
+
+### Bulk update points of interest 
+PUT {{baseUrl}}/api/cities/{{cityId}}/pointsofinterest/bulk
+Content-Type: application/json
+
+{
+  "newDescription": "This is a new description from a bulk update"
+}
+
 
 ###
 ### File Endpoints
@@ -119,6 +180,7 @@ Content-Type: application/pdf
 
 < ./sample-file.pdf
 ------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
 
 ###
 ### OpenAPI Documentation Endpoints
